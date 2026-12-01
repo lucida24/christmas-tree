@@ -187,7 +187,7 @@ composer.addPass(new RenderPass(scene,camera));
 
 const bloom=new UnrealBloomPass(
  new THREE.Vector2(innerWidth,innerHeight),
- .8,.65,.8
+ .18,.25,1.2
 );
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
@@ -323,7 +323,7 @@ const glitterMat=new THREE.ShaderMaterial({
    .16,.34,diamond
   );
 
-  float alpha=(halo+core*.8)*vLight;
+  float alpha=(halo*.3+core*.45)*vLight;
   if(alpha<.015)discard;
 
   gl_FragColor=vec4(
