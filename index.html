@@ -9,80 +9,76 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- overflow:hidden;
+ margin:0;overflow:hidden;
  background:#030611;
  color:#ffe2a0;
  font-family:Georgia,serif;
 }
-canvas{position:fixed;inset:0;display:block}
+canvas{
+ position:fixed;inset:0;display:block;
+}
 header{
- position:fixed;
- top:5%;left:5%;
- z-index:3;
- pointer-events:none;
+ position:fixed;top:5%;left:5%;
+ z-index:3;pointer-events:none;
 }
 h1{
  font-size:clamp(30px,5vw,64px);
  font-style:italic;
  margin:8px 0;
- text-shadow:0 0 24px #e8b94a;
+ text-shadow:0 0 18px #a67d35;
 }
 .subtitle{
- font-size:10px;
- letter-spacing:5px;
+ font-size:10px;letter-spacing:5px;
 }
 .controls{
- position:fixed;
- left:5%;top:24%;
- max-width:300px;
- z-index:5;
+ position:fixed;left:5%;top:24%;
+ max-width:300px;z-index:5;
 }
 button,label{
  display:inline-block;
- padding:9px 14px;
- margin:3px;
+ padding:9px 14px;margin:3px;
  border:1px solid #b99a59;
- border-radius:8px;
- background:#131a24cc;
- color:#ffe2a0;
- font-size:12px;
+ border-radius:12px;
+ background:#101923dd;
+ color:#ffe2a0;font-size:12px;
  cursor:pointer;
+ backdrop-filter:blur(10px);
 }
 input{display:none}
+#panel{
+ padding:10px;
+ border:1px solid #b99a5944;
+ border-radius:16px;
+ background:#080e18aa;
+ backdrop-filter:blur(12px);
+}
+#panel.hidden{display:none}
 #status{
- position:fixed;
- bottom:3%;left:50%;
+ position:fixed;bottom:2%;left:50%;
  transform:translateX(-50%);
- padding:10px 16px;
- background:#151922aa;
+ padding:8px 12px;
+ background:#10151c99;
  border-radius:20px;
- font-size:12px;
- white-space:nowrap;
- z-index:5;
+ font-size:11px;
+ white-space:nowrap;z-index:5;
 }
 video{
- position:fixed;
- right:12px;top:12px;
- width:90px;
- border-radius:10px;
+ position:fixed;right:12px;top:12px;
+ width:85px;border-radius:10px;
  transform:scaleX(-1);
- z-index:5;
- opacity:.65;
+ z-index:5;opacity:.65;
 }
 #photoView{
  position:fixed;inset:0;
  display:none;
  align-items:center;
  justify-content:center;
- background:#000d;
- z-index:20;
+ background:#000d;z-index:20;
 }
 #photoView img{
- max-width:85vw;
- max-height:80vh;
+ max-width:85vw;max-height:80vh;
  border:6px solid #e8ce97;
- box-shadow:0 0 50px #d9ac46;
+ box-shadow:0 0 35px #d9ac46;
 }
 @media(max-width:700px){
  header{
@@ -90,14 +86,17 @@ video{
   top:3%;text-align:center;
  }
  .controls{
-  top:auto;bottom:9%;
+  top:auto;bottom:7%;
   left:0;width:100%;
   max-width:none;
-  text-align:center;
-  padding:0 10px;
+  text-align:center;padding:0 15px;
+ }
+ #panel{
+  max-width:380px;margin:auto;
  }
 }
 </style>
+
 <script type="importmap">
 {
  "imports":{
@@ -116,19 +115,27 @@ video{
 </header>
 
 <div class="controls">
- <button id="toggle">粒子聚散</button>
- <button id="camera">开启手势</button>
- <label>添加照片
- <input id="photos" type="file" accept="image/*" multiple>
- </label>
- <label>添加音乐
- <input id="music" type="file" accept="audio/*">
- </label>
- <button id="play">音乐播放/暂停</button>
- <button id="full">全屏</button>
+ <button id="menu">✦ 展开控制面板</button>
+ <div id="panel" class="hidden">
+  <button id="toggle">粒子聚散</button>
+  <button id="camera">开启手势</button>
+  <label>添加照片
+   <input id="photos" type="file"
+    accept="image/*" multiple>
+  </label>
+  <label>添加音乐
+   <input id="music" type="file"
+    accept="audio/*">
+  </label>
+  <button id="play">音乐播放/暂停</button>
+  <button id="full">全屏</button>
+ </div>
 </div>
 
-<div id="status">握拳聚合 · 张手散开 · 捏合照片</div>
+<div id="status">
+ 握拳聚合 · 张手散开 · 捏合照片
+</div>
+
 <video id="video" autoplay playsinline muted></video>
 <audio id="audio" loop></audio>
 <div id="photoView"><img id="largePhoto"></div>
@@ -141,47 +148,62 @@ import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
 import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
 import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
 import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
 
 const $=id=>document.getElementById(id);
 const mobile=innerWidth<700;
+
+$("menu").onclick=()=>{
+ const hidden=$("panel").classList.toggle("hidden");
+ $("menu").textContent=hidden?
+ "✦ 展开控制面板":"✦ 收起控制面板";
+};
+
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x030611);
-scene.fog=new THREE.FogExp2(0x080c1c,.017);
+scene.fog=new THREE.FogExp2(0x080c1c,.013);
 
 const camera=new THREE.PerspectiveCamera(
  45,innerWidth/innerHeight,.1,150
 );
-camera.position.set(0,3,23);
+camera.position.set(0,2.8,25);
 camera.lookAt(0,0,0);
 
 const renderer=new THREE.WebGLRenderer({
  antialias:!mobile
 });
-renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(
- Math.min(devicePixelRatio,mobile?1.3:1.8)
+ Math.min(devicePixelRatio,mobile?1.25:1.8)
 );
+renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
+renderer.toneMappingExposure=1.0;
 document.body.appendChild(renderer.domElement);
+
+const pmrem=new THREE.PMREMGenerator(renderer);
+const room=new RoomEnvironment();
+const env=pmrem.fromScene(room,.04);
+scene.environment=env.texture;
+room.dispose();
+pmrem.dispose();
 
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
 
 const bloom=new UnrealBloomPass(
  new THREE.Vector2(innerWidth,innerHeight),
- 1.25,.55,.65
+ .65,.35,.85
 );
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
-scene.add(new THREE.AmbientLight(0xffe6bd,1.8));
+scene.add(new THREE.AmbientLight(0xffe6bd,.8));
 
-const key=new THREE.PointLight(0xffcf75,100);
+const key=new THREE.PointLight(0xffcf75,65);
 key.position.set(4,7,7);
 scene.add(key);
 
-const fill=new THREE.PointLight(0x8aaaff,70);
+const fill=new THREE.PointLight(0x8aaaff,45);
 fill.position.set(-6,3,-4);
 scene.add(fill);
 
@@ -191,16 +213,20 @@ scene.add(group);
 const cv=document.createElement("canvas");
 cv.width=cv.height=64;
 const ctx=cv.getContext("2d");
-const grad=ctx.createRadialGradient(32,32,0,32,32,32);
+
+const grad=ctx.createRadialGradient(
+ 32,32,0,32,32,32
+);
 grad.addColorStop(0,"rgba(255,255,255,1)");
 grad.addColorStop(.25,"rgba(255,255,255,.9)");
 grad.addColorStop(.55,"rgba(255,255,255,.25)");
 grad.addColorStop(1,"rgba(255,255,255,0)");
 ctx.fillStyle=grad;
 ctx.fillRect(0,0,64,64);
+
 const glow=new THREE.CanvasTexture(cv);
 
-const N=mobile?11000:22000;
+const N=mobile?16000:30000;
 const pos=new Float32Array(N*3);
 const home=new Float32Array(N*3);
 const away=new Float32Array(N*3);
@@ -211,19 +237,21 @@ for(let i=0;i<N;i++){
  const h=Math.random();
  const a=Math.random()*Math.PI*2;
  const tier=(h*7)%1;
+
  const r=(1-h)*4.2*
-  (1-tier*.23)*
-  (.55+Math.random()*.45);
+ (1-tier*.23)*
+ Math.sqrt(Math.random());
 
  home[j]=Math.cos(a)*r;
  home[j+1]=h*9-4.5;
  home[j+2]=Math.sin(a)*r;
 
  const c=new THREE.Color(
-  Math.random()<.12?0x28794a:
-  Math.random()<.4?0xffe8a0:0xffc34e
+  Math.random()<.08?0x28794a:
+  Math.random()<.45?0xffe8a0:0xffc34e
  );
- c.multiplyScalar(1.2+Math.random()*1.6);
+
+ c.multiplyScalar(.9+Math.random()*.9);
 
  colors[j]=c.r;
  colors[j+1]=c.g;
@@ -243,7 +271,7 @@ geo.setAttribute("color",
 
 const points=new THREE.Points(
  geo,new THREE.PointsMaterial({
-  size:.14,map:glow,
+  size:.12,map:glow,
   vertexColors:true,
   transparent:true,
   depthWrite:false,
@@ -254,32 +282,33 @@ group.add(points);
 
 // Snow platform
 const platform=new THREE.Mesh(
- new THREE.CylinderGeometry(7.8,8,.35,96),
+ new THREE.CylinderGeometry(6.3,6.5,.18,96),
  new THREE.MeshStandardMaterial({
-  color:0xf1e6d1,
-  roughness:.85
+  color:0xe2dfd8,
+  roughness:.95,
+  envMapIntensity:.3
  })
 );
-platform.position.y=-5.15;
+platform.position.y=-5.1;
 scene.add(platform);
 
 const ground=new THREE.Mesh(
  new THREE.PlaneGeometry(150,150),
  new THREE.MeshStandardMaterial({
-  color:0x131a30,
-  roughness:1
+  color:0x10192c,
+  roughness:1,
+  envMapIntensity:.15
  })
 );
 ground.rotation.x=-Math.PI/2;
-ground.position.y=-5.36;
+ground.position.y=-5.21;
 scene.add(ground);
 
 // Tree trunk
 const trunk=new THREE.Mesh(
  new THREE.CylinderGeometry(.35,.65,1.8,20),
  new THREE.MeshStandardMaterial({
-  color:0x52321b,
-  roughness:.9
+  color:0x52321b,roughness:.9
  })
 );
 trunk.position.y=-4.1;
@@ -299,18 +328,16 @@ shape.closePath();
 
 const star=new THREE.Mesh(
  new THREE.ExtrudeGeometry(shape,{
-  depth:.16,
-  bevelEnabled:true,
-  bevelSize:.04,
-  bevelThickness:.04,
+  depth:.16,bevelEnabled:true,
+  bevelSize:.04,bevelThickness:.04,
   bevelSegments:2
  }),
  new THREE.MeshStandardMaterial({
   color:0xffd477,
   emissive:0xffb52c,
-  emissiveIntensity:2,
-  metalness:.55,
-  roughness:.25
+  emissiveIntensity:.7,
+  metalness:.75,
+  roughness:.22
  })
 );
 star.position.y=4.9;
@@ -319,122 +346,130 @@ group.add(star);
 // Ornaments and gifts
 const objects=[];
 const palette=[
- 0xb52232,0x185b3d,
- 0xd8a43c,0xf4d991
+ 0x8c1728,0x164e36,
+ 0xc99b38,0xe8ce97
 ];
-const sphere=new THREE.SphereGeometry(.18,16,12);
+const sphere=new THREE.SphereGeometry(
+ .17,16,12
+);
 
 function gift(size,color){
  const box=new THREE.Group();
+
  const base=new THREE.Mesh(
   new THREE.BoxGeometry(size,size,size),
   new THREE.MeshStandardMaterial({
-   color,metalness:.25,roughness:.4
+   color,metalness:.3,roughness:.38
   })
  );
  box.add(base);
 
  const ribbonMat=new THREE.MeshStandardMaterial({
   color:0xffd675,
-  metalness:.6,roughness:.3
+  metalness:.85,roughness:.22
  });
+
  const r1=new THREE.Mesh(
   new THREE.BoxGeometry(
    size*.18,size*1.025,size*1.025
   ),ribbonMat
  );
+
  const r2=new THREE.Mesh(
   new THREE.BoxGeometry(
    size*1.025,size*1.025,size*.18
   ),ribbonMat
  );
+
  box.add(r1,r2);
  return box;
 }
 
-for(let i=0;i<180;i++){
+function register(obj){
+ group.add(obj);
+ objects.push({
+  mesh:obj,
+  home:obj.position.clone(),
+  away:new THREE.Vector3(
+   (Math.random()-.5)*20,
+   (Math.random()-.5)*20,
+   (Math.random()-.5)*20
+  )
+ });
+}
+
+const ornamentCount=mobile?120:180;
+
+for(let i=0;i<ornamentCount;i++){
  const h=Math.random()*.9;
  const a=Math.random()*Math.PI*2;
  const r=(1-h)*4.1;
  const color=palette[i%4];
 
- const obj=i%3===0?
-  gift(.25+Math.random()*.22,color):
-  new THREE.Mesh(
-   sphere,
-   new THREE.MeshStandardMaterial({
-    color,metalness:.65,
-    roughness:.18,
-    emissive:color,
-    emissiveIntensity:.13
-   })
-  );
+ const obj=i%4===0?
+ gift(.22+Math.random()*.2,color):
+ new THREE.Mesh(
+  sphere,
+  new THREE.MeshStandardMaterial({
+   color,metalness:.9,
+   roughness:.15,
+   envMapIntensity:1.2
+  })
+ );
 
  obj.position.set(
   Math.cos(a)*r,
   h*9-4.5,
   Math.sin(a)*r
  );
+
  obj.rotation.set(
-  Math.random(),Math.random(),Math.random()
+  Math.random(),
+  Math.random(),
+  Math.random()
  );
- group.add(obj);
- objects.push({
-  mesh:obj,
-  home:obj.position.clone(),
-  away:new THREE.Vector3(
-   (Math.random()-.5)*20,
-   (Math.random()-.5)*20,
-   (Math.random()-.5)*20
-  )
- });
+ register(obj);
 }
 
-for(let i=0;i<22;i++){
- const s=.35+Math.random()*.55;
+for(let i=0;i<18;i++){
+ const s=.3+Math.random()*.5;
  const obj=gift(s,palette[i%4]);
  const a=Math.random()*Math.PI*2;
- const r=2+Math.random()*3.7;
+ const r=2+Math.random()*3.3;
+
  obj.position.set(
   Math.cos(a)*r,
-  -4.96+s/2,
+  -5.01+s/2,
   Math.sin(a)*r
  );
+
  obj.rotation.y=a;
- group.add(obj);
- objects.push({
-  mesh:obj,
-  home:obj.position.clone(),
-  away:new THREE.Vector3(
-   (Math.random()-.5)*20,
-   (Math.random()-.5)*20,
-   (Math.random()-.5)*20
-  )
- });
+ register(obj);
 }
 
-// Snow and stars
-const snowPos=new Float32Array(1500*3);
+// Snow
+const snowPos=new Float32Array(1800*3);
 for(let i=0;i<snowPos.length;i++){
  snowPos[i]=(Math.random()-.5)*40;
 }
+
 const snowGeo=new THREE.BufferGeometry();
 snowGeo.setAttribute("position",
  new THREE.BufferAttribute(snowPos,3));
+
 const snow=new THREE.Points(
  snowGeo,new THREE.PointsMaterial({
   color:0xfff5e2,
-  size:.095,map:glow,
+  size:.105,map:glow,
   transparent:true,
-  opacity:.85,
-  depthWrite:false
+  opacity:.85,depthWrite:false
  })
 );
 scene.add(snow);
 
 let scattered=false;
 let speed=.003;
-let photos=[];
+const photos=[];
 let pending=0;
 
 function showPhoto(p){
@@ -449,7 +484,7 @@ $("photoView").onclick=closePhoto;
 
 $("photos").onchange=e=>{
  const files=Array.from(e.target.files)
-  .slice(0,Math.max(0,12-photos.length-pending));
+ .slice(0,Math.max(0,12-photos.length-pending));
 
  for(const file of files){
   pending++;
@@ -458,6 +493,7 @@ $("photos").onchange=e=>{
   new THREE.TextureLoader().load(url,tex=>{
    pending--;
    tex.colorSpace=THREE.SRGBColorSpace;
+
    const ratio=tex.image.width/tex.image.height;
    const w=ratio>=1?1.65:1.65*ratio;
    const h=ratio>=1?1.65/ratio:1.65;
@@ -485,21 +521,23 @@ $("photos").onchange=e=>{
    const i=photos.length;
    const a=i*2.39996;
    const y=-2.7+(i%5)*1.6;
-   const r=4.8-y*.35;
+   const r=4.5-y*.35;
+
    const home=new THREE.Vector3(
     Math.cos(a)*r,y,Math.sin(a)*r
    );
+
    frame.position.copy(home);
    group.add(frame);
 
    photos.push({
     mesh:frame,url,home,
     away:new THREE.Vector3(
-     Math.cos(a)*6.5,
-     y,
-     Math.sin(a)*6.5
+     Math.cos(a)*6,y,Math.sin(a)*6
     )
    });
+   $("status").textContent=
+    "已添加 "+photos.length+" 张照片";
   },undefined,()=>{
    pending--;
    URL.revokeObjectURL(url);
@@ -509,6 +547,7 @@ $("photos").onchange=e=>{
 };
 
 const ray=new THREE.Raycaster();
+
 renderer.domElement.addEventListener(
  "pointerdown",e=>{
   const m=new THREE.Vector2(
@@ -516,9 +555,11 @@ renderer.domElement.addEventListener(
    1-e.clientY/innerHeight*2
   );
   ray.setFromCamera(m,camera);
+
   const hits=ray.intersectObjects(
    photos.map(p=>p.mesh),true
   );
+
   if(hits.length){
    showPhoto(photos.find(
     p=>p.mesh===hits[0].object.parent
@@ -529,13 +570,21 @@ renderer.domElement.addEventListener(
 
 $("toggle").onclick=()=>{
  scattered=!scattered;
+ $("status").textContent=scattered?
+ "星空模式":"圣诞树模式";
 };
+
+let musicURL=null;
 
 $("music").onchange=e=>{
  const f=e.target.files[0];
  if(f){
-  $("audio").src=URL.createObjectURL(f);
-  $("audio").play().catch(()=>{});
+  if(musicURL)URL.revokeObjectURL(musicURL);
+  musicURL=URL.createObjectURL(f);
+  $("audio").src=musicURL;
+  $("audio").play().catch(()=>{
+   $("status").textContent="请点击播放音乐";
+  });
  }
 };
 
@@ -545,7 +594,9 @@ $("play").onclick=()=>{
   $("status").textContent="请先添加音乐";
   return;
  }
- if(audio.paused)audio.play().catch(()=>{});
+ if(audio.paused)audio.play().catch(()=>{
+  $("status").textContent="音乐播放失败";
+ });
  else audio.pause();
 };
 
@@ -554,9 +605,11 @@ $("full").onclick=()=>{
   document.exitFullscreen();
  }else if(document.documentElement.requestFullscreen){
   document.documentElement.requestFullscreen()
-   .catch(()=>{
-    $("status").textContent="浏览器不支持全屏";
-   });
+  .catch(()=>{
+   $("status").textContent="浏览器不支持全屏";
+  });
+ }else{
+  $("status").textContent="浏览器不支持全屏";
  }
 };
 
@@ -564,16 +617,18 @@ const q=new THREE.Quaternion();
 
 function animate(){
  requestAnimationFrame(animate);
+
  const target=scattered?away:home;
 
  for(let i=0;i<pos.length;i++){
   pos[i]+=(target[i]-pos[i])*.035;
  }
+
  geo.attributes.position.needsUpdate=true;
  group.rotation.y+=speed;
 
  star.visible=trunk.visible=!scattered;
- star.rotation.y+=.009;
+ star.rotation.y+=.006;
 
  for(const o of objects){
   o.mesh.position.lerp(
@@ -582,121 +637,147 @@ function animate(){
  }
 
  group.getWorldQuaternion(q);
+
  for(const p of photos){
   p.mesh.position.lerp(
    scattered?p.away:p.home,.035
   );
   p.mesh.quaternion.copy(q).invert()
-   .multiply(camera.quaternion);
+  .multiply(camera.quaternion);
  }
 
  for(let i=1;i<snowPos.length;i+=3){
-  snowPos[i]-=.035;
+  snowPos[i]-=.025;
   if(snowPos[i]<-18)snowPos[i]=20;
  }
- snowGeo.attributes.position.needsUpdate=true;
 
+ snowGeo.attributes.position.needsUpdate=true;
  composer.render();
 }
 
 function resize(){
  camera.aspect=innerWidth/innerHeight;
  camera.position.z=Math.max(
-  23,13.5/camera.aspect
+  25,14.5/camera.aspect
  );
  camera.lookAt(0,-.2,0);
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
  composer.setSize(innerWidth,innerHeight);
 }
+
 addEventListener("resize",resize);
 resize();
 animate();
 
 // Hand tracking
 let running=false;
+let starting=false;
 let pinched=false;
 let stream=null;
 let hands=null;
 
+function stopCamera(){
+ running=false;
+ stream?.getTracks().forEach(t=>t.stop());
+ stream=null;
+ $("video").srcObject=null;
+ $("camera").textContent="开启手势";
+ speed=.003;
+ pinched=false;
+}
+
 $("camera").onclick=async()=>{
+ if(starting)return;
+
  if(running){
-  running=false;
-  stream?.getTracks().forEach(t=>t.stop());
-  $("video").srcObject=null;
-  $("camera").textContent="开启手势";
-  speed=.003;
+  stopCamera();
+  $("status").textContent="手势识别已关闭";
   return;
  }
 
+ starting=true;
+
  try{
-  running=true;
   $("status").textContent="正在加载手势识别…";
 
-  hands=new window.Hands({
-   locateFile:f=>
-    "https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+f
-  });
-  hands.setOptions({
-   maxNumHands:1,
-   modelComplexity:0,
-   minDetectionConfidence:.6,
-   minTrackingConfidence:.6
-  });
+  if(!hands){
+   hands=new window.Hands({
+    locateFile:f=>
+     "https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+f
+   });
 
-  hands.onResults(result=>{
-   if(!running)return;
-   if(!result.multiHandLandmarks?.length){
-    $("status").textContent="请将手掌放入画面";
-    pinched=false;
-    return;
-   }
+   hands.setOptions({
+    maxNumHands:1,
+    modelComplexity:0,
+    minDetectionConfidence:.6,
+    minTrackingConfidence:.6
+   });
 
-   const p=result.multiHandLandmarks[0];
-   const dist=(a,b)=>Math.hypot(
-    p[a].x-p[b].x,
-    p[a].y-p[b].y
-   );
-   const pinch=dist(4,8)<dist(0,9)*.28;
+   hands.onResults(result=>{
+    if(!running)return;
 
-   if(pinch){
-    if(!pinched&&photos.length){
-     if($("photoView").style.display==="flex"){
-      closePhoto();
-     }else{
-      let best=null,min=Infinity;
-      for(const photo of photos){
-       const v=new THREE.Vector3();
-       photo.mesh.getWorldPosition(v);
-       v.project(camera);
-       const d=Math.hypot(
-        v.x-(1-p[8].x*2),
-        v.y-(1-p[8].y*2)
-       );
-       if(d<min){min=d;best=photo}
+    if(!result.multiHandLandmarks?.length){
+     $("status").textContent="请将手掌放入画面";
+     pinched=false;
+     return;
+    }
+
+    const p=result.multiHandLandmarks[0];
+
+    const dist=(a,b)=>Math.hypot(
+     p[a].x-p[b].x,
+     p[a].y-p[b].y
+    );
+
+    const pinch=dist(4,8)<dist(0,9)*.28;
+
+    if(pinch){
+     if(!pinched&&photos.length){
+      if($("photoView").style.display==="flex"){
+       closePhoto();
+      }else{
+       let best=null,min=Infinity;
+
+       for(const photo of photos){
+        const v=new THREE.Vector3();
+        photo.mesh.getWorldPosition(v);
+        v.project(camera);
+
+        const d=Math.hypot(
+         v.x-(1-p[8].x*2),
+         v.y-(1-p[8].y*2)
+        );
+
+        if(d<min){
+         min=d;best=photo;
+        }
+       }
+       showPhoto(best);
       }
-      showPhoto(best);
+     }
+     pinched=true;
+     return;
+    }
+
+    pinched=false;
+    let fingers=0;
+
+    for(const tip of [8,12,16,20]){
+     if(dist(tip,0)>dist(tip-2,0)*1.15){
+      fingers++;
      }
     }
-    pinched=true;
-    return;
-   }
 
-   pinched=false;
-   let fingers=0;
-   for(const tip of [8,12,16,20]){
-    if(dist(tip,0)>dist(tip-2,0)*1.15){
-     fingers++;
-    }
-   }
+    if(fingers>=3)scattered=true;
+    if(fingers<=1)scattered=false;
 
-   if(fingers>=3)scattered=true;
-   if(fingers<=1)scattered=false;
-   speed=(.5-p[9].x)*.045;
+    speed=(.5-p[9].x)*.04;
 
-   $("status").textContent=scattered?
-    "星空模式":"圣诞树模式";
-  });
+    $("status").textContent=scattered?
+     "星空模式":"圣诞树模式";
+   });
+  }
 
   stream=await navigator.mediaDevices.getUserMedia({
    video:{
@@ -708,29 +789,42 @@ $("camera").onclick=async()=>{
 
   $("video").srcObject=stream;
   await $("video").play();
+
+  running=true;
   $("camera").textContent="关闭手势";
 
-  async function detect(){
+  let last=0;
+
+  async function detect(time){
    if(!running)return;
+
+   if(time-last<65){
+    requestAnimationFrame(detect);
+    return;
+   }
+
+   last=time;
+
    try{
     await hands.send({image:$("video")});
     if(running)requestAnimationFrame(detect);
    }catch(e){
-    running=false;
-    stream?.getTracks().forEach(t=>t.stop());
-    $("camera").textContent="开启手势";
+    stopCamera();
     $("status").textContent="手势识别失败";
    }
   }
-  detect();
+
+  requestAnimationFrame(detect);
 
  }catch(e){
-  running=false;
-  stream?.getTracks().forEach(t=>t.stop());
-  $("camera").textContent="开启手势";
+  stopCamera();
   $("status").textContent="启动失败："+e.message;
+ }finally{
+  starting=false;
  }
 };
+
+addEventListener("pagehide",stopCamera);
 </script>
 </body>
 </html>
