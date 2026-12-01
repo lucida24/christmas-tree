@@ -183,7 +183,7 @@ room.dispose();
 pmrem.dispose();
 
 const composer=new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene,camera));
+//composer.addPass(new RenderPass(scene,camera));
 
 const bloom=new UnrealBloomPass(
  new THREE.Vector2(innerWidth,innerHeight),
@@ -327,7 +327,7 @@ const glitterMat=new THREE.ShaderMaterial({
   if(alpha<.015)discard;
 
   gl_FragColor=vec4(
-   vColor*(1.05+vLight*.65),
+   vColor*(.55+vLight*.25),
    alpha
   );
  }
