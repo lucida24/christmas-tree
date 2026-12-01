@@ -135,7 +135,7 @@ video{
 <audio id="audio" src="./christmas(1).mp3" preload="none" loop></audio>
 <div id="photoView"><img id="largePhoto"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
 
 <script type="module">
 import * as THREE from "three";
@@ -1016,8 +1016,8 @@ $("camera").onclick=async()=>{
   if(!hands){
    hands=new window.Hands({
     locateFile:f=>
-     "https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+f
-   });
+     
+"https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/"+f})
 
    hands.setOptions({
     maxNumHands:1,
