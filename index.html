@@ -174,7 +174,18 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1;
 document.body.appendChild(renderer.domElement);
+renderer.domElement.addEventListener(
+ "webglcontextlost", function(e){
+  e.preventDefault();
+  $("status").textContent="正在恢复画面…";
+ }
+);
 
+renderer.domElement.addEventListener(
+ "webglcontextrestored", function(){
+  $("status").textContent="画面已恢复";
+ }
+);
 const pmrem=new THREE.PMREMGenerator(renderer);
 const room=new RoomEnvironment();
 const env=pmrem.fromScene(room,.04);
