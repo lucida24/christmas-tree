@@ -194,13 +194,13 @@ room.dispose();
 pmrem.dispose();
 
 const composer=new EffectComposer(renderer);
-//composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new RenderPass(scene,camera));
 
 const bloom=new UnrealBloomPass(
  new THREE.Vector2(innerWidth,innerHeight),
  .18,.25,1.2
 );
-composer.addPass(bloom);
+//composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 scene.add(new THREE.AmbientLight(0xffe6bd,.85));
