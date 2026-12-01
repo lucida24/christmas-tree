@@ -5,62 +5,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Golden Christmas Wonderland</title>
+<title>Golden Snowfall</title>
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;overflow:hidden;
  background:#030611;
- color:#ffe2a0;
+ color:#f5dfb0;
  font-family:Georgia,serif;
 }
-canvas{
- position:fixed;inset:0;display:block;
-}
+canvas{position:fixed;inset:0;display:block}
 header{
  position:fixed;top:5%;left:5%;
  z-index:3;pointer-events:none;
 }
 h1{
- font-size:clamp(30px,5vw,64px);
- font-style:italic;
- margin:8px 0;
- text-shadow:0 0 18px #a67d35;
+ font-size:clamp(32px,5vw,64px);
+ font-style:italic;font-weight:400;
+ margin:10px 0;
+ text-shadow:0 0 24px #d4a55b88;
 }
 .subtitle{
  font-size:10px;letter-spacing:5px;
 }
+header p{font-size:14px;letter-spacing:3px}
 .controls{
- position:fixed;left:5%;top:24%;
- max-width:300px;z-index:5;
+ position:fixed;left:5%;top:25%;
+ max-width:320px;z-index:5;
 }
 button,label{
  display:inline-block;
- padding:9px 14px;margin:3px;
- border:1px solid #b99a59;
+ padding:10px 14px;margin:4px;
+ border:1px solid #c7aa7277;
  border-radius:12px;
- background:#101923dd;
- color:#ffe2a0;font-size:12px;
+ background:#101827bb;
+ color:#f5dfb0;font-size:12px;
  cursor:pointer;
- backdrop-filter:blur(10px);
+ backdrop-filter:blur(12px);
 }
 input{display:none}
 #panel{
  padding:10px;
  border:1px solid #b99a5944;
- border-radius:16px;
- background:#080e18aa;
- backdrop-filter:blur(12px);
+ border-radius:18px;
+ background:#080e18bb;
+ backdrop-filter:blur(16px);
 }
 #panel.hidden{display:none}
 #status{
  position:fixed;bottom:2%;left:50%;
  transform:translateX(-50%);
- padding:8px 12px;
- background:#10151c99;
+ padding:8px 14px;
+ background:#10151c88;
  border-radius:20px;
- font-size:11px;
- white-space:nowrap;z-index:5;
+ font-size:11px;white-space:nowrap;
+ z-index:5;
 }
 video{
  position:fixed;right:12px;top:12px;
@@ -69,10 +68,8 @@ video{
  z-index:5;opacity:.65;
 }
 #photoView{
- position:fixed;inset:0;
- display:none;
- align-items:center;
- justify-content:center;
+ position:fixed;inset:0;display:none;
+ align-items:center;justify-content:center;
  background:#000d;z-index:20;
 }
 #photoView img{
@@ -91,9 +88,7 @@ video{
   max-width:none;
   text-align:center;padding:0 15px;
  }
- #panel{
-  max-width:380px;margin:auto;
- }
+ #panel{max-width:380px;margin:auto}
 }
 </style>
 
@@ -109,7 +104,7 @@ video{
 <body>
 
 <header>
- <div class="subtitle">CHRISTMAS IS COMING</div>
+ <div class="subtitle">A GOLDEN WINTER DREAM</div>
  <h1>Merry Christmas</h1>
  <p>愿所有美好如期而至</p>
 </header>
@@ -161,23 +156,23 @@ $("menu").onclick=()=>{
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x030611);
-scene.fog=new THREE.FogExp2(0x080c1c,.013);
+scene.fog=new THREE.FogExp2(0x080c1c,.009);
 
 const camera=new THREE.PerspectiveCamera(
  45,innerWidth/innerHeight,.1,150
 );
-camera.position.set(0,2.8,25);
+camera.position.set(0,2.6,24);
 camera.lookAt(0,0,0);
 
 const renderer=new THREE.WebGLRenderer({
  antialias:!mobile
 });
 renderer.setPixelRatio(
- Math.min(devicePixelRatio,mobile?1.25:1.8)
+ Math.min(devicePixelRatio,mobile?1.3:1.8)
 );
 renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.0;
+renderer.toneMappingExposure=1;
 document.body.appendChild(renderer.domElement);
 
 const pmrem=new THREE.PMREMGenerator(renderer);
@@ -192,12 +187,12 @@ composer.addPass(new RenderPass(scene,camera));
 
 const bloom=new UnrealBloomPass(
  new THREE.Vector2(innerWidth,innerHeight),
- .65,.35,.85
+ .8,.65,.8
 );
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
-scene.add(new THREE.AmbientLight(0xffe6bd,.8));
+scene.add(new THREE.AmbientLight(0xffe6bd,.85));
 
 const key=new THREE.PointLight(0xffcf75,65);
 key.position.set(4,7,7);
@@ -210,36 +205,37 @@ scene.add(fill);
 const group=new THREE.Group();
 scene.add(group);
 
+// Soft glow texture
 const cv=document.createElement("canvas");
-cv.width=cv.height=64;
+cv.width=cv.height=128;
 const ctx=cv.getContext("2d");
-
 const grad=ctx.createRadialGradient(
- 32,32,0,32,32,32
+ 64,64,0,64,64,64
 );
 grad.addColorStop(0,"rgba(255,255,255,1)");
-grad.addColorStop(.25,"rgba(255,255,255,.9)");
-grad.addColorStop(.55,"rgba(255,255,255,.25)");
+grad.addColorStop(.18,"rgba(255,255,255,.85)");
+grad.addColorStop(.45,"rgba(255,255,255,.3)");
 grad.addColorStop(1,"rgba(255,255,255,0)");
 ctx.fillStyle=grad;
-ctx.fillRect(0,0,64,64);
-
+ctx.fillRect(0,0,128,128);
 const glow=new THREE.CanvasTexture(cv);
 
-const N=mobile?16000:30000;
+// Large golden glitter
+const N=mobile?12000:24000;
 const pos=new Float32Array(N*3);
 const home=new Float32Array(N*3);
 const away=new Float32Array(N*3);
 const colors=new Float32Array(N*3);
+const sizes=new Float32Array(N);
+const phases=new Float32Array(N);
 
 for(let i=0;i<N;i++){
  const j=i*3;
  const h=Math.random();
  const a=Math.random()*Math.PI*2;
  const tier=(h*7)%1;
-
  const r=(1-h)*4.2*
- (1-tier*.23)*
+ (1-tier*.15)*
  Math.sqrt(Math.random());
 
  home[j]=Math.cos(a)*r;
@@ -247,15 +243,19 @@ for(let i=0;i<N;i++){
  home[j+2]=Math.sin(a)*r;
 
  const c=new THREE.Color(
-  Math.random()<.08?0x28794a:
-  Math.random()<.45?0xffe8a0:0xffc34e
+  Math.random()<.15?0xfff4d9:
+  Math.random()<.5?0xffdf9b:0xd9a548
  );
-
- c.multiplyScalar(.9+Math.random()*.9);
 
  colors[j]=c.r;
  colors[j+1]=c.g;
  colors[j+2]=c.b;
+
+ sizes[i]=Math.random()<.13?
+  .23+Math.random()*.25:
+  .07+Math.random()*.13;
+
+ phases[i]=Math.random()*Math.PI*2;
 
  for(let k=0;k<3;k++){
   pos[j+k]=home[j+k];
@@ -266,25 +266,219 @@ for(let i=0;i<N;i++){
 const geo=new THREE.BufferGeometry();
 geo.setAttribute("position",
  new THREE.BufferAttribute(pos,3));
-geo.setAttribute("color",
+geo.setAttribute("aColor",
  new THREE.BufferAttribute(colors,3));
+geo.setAttribute("aSize",
+ new THREE.BufferAttribute(sizes,1));
+geo.setAttribute("aPhase",
+ new THREE.BufferAttribute(phases,1));
 
-const points=new THREE.Points(
- geo,new THREE.PointsMaterial({
-  size:.12,map:glow,
-  vertexColors:true,
-  transparent:true,
-  depthWrite:false,
-  blending:THREE.AdditiveBlending
- })
+const glitterMat=new THREE.ShaderMaterial({
+ uniforms:{
+  uTime:{value:0},
+  uScale:{value:innerHeight*
+   renderer.getPixelRatio()*.9}
+ },
+ vertexShader:`
+ attribute vec3 aColor;
+ attribute float aSize;
+ attribute float aPhase;
+ uniform float uTime;
+ uniform float uScale;
+ varying vec3 vColor;
+ varying float vLight;
+ varying float vPhase;
+
+ void main(){
+  vColor=aColor;
+  vPhase=aPhase;
+  vLight=.65+.35*sin(
+   uTime*1.8+aPhase
+  );
+  vec4 mv=modelViewMatrix*
+   vec4(position,1.0);
+  gl_Position=projectionMatrix*mv;
+  gl_PointSize=clamp(
+   aSize*uScale/max(1.0,-mv.z),
+   1.0,45.0
+  );
+ }
+ `,
+ fragmentShader:`
+ varying vec3 vColor;
+ varying float vLight;
+ varying float vPhase;
+
+ void main(){
+  vec2 p=gl_PointCoord-.5;
+  float a=vPhase;
+  p=mat2(cos(a),-sin(a),
+         sin(a),cos(a))*p;
+
+  float d=length(p);
+  float halo=exp(-d*d*15.0)*.22;
+
+  float diamond=abs(p.x)+abs(p.y);
+  float core=1.0-smoothstep(
+   .16,.34,diamond
+  );
+
+  float alpha=(halo+core*.8)*vLight;
+  if(alpha<.015)discard;
+
+  gl_FragColor=vec4(
+   vColor*(1.05+vLight*.65),
+   alpha
+  );
+ }
+ `,
+ transparent:true,
+ depthWrite:false,
+ blending:THREE.AdditiveBlending
+});
+
+const glitter=new THREE.Points(geo,glitterMat);
+group.add(glitter);
+
+// Continuous golden spiral ribbon
+const ribbonPoints=[];
+const ribbonColors=[];
+const ribbonIndices=[];
+const segments=1000;
+const turns=5.5;
+
+for(let i=0;i<=segments;i++){
+ const t=i/segments;
+ const a=t*Math.PI*2*turns;
+ const r=(1-t)*4.25+.12;
+ const y=t*8.8-4.35;
+ const width=.19+.06*(1-t);
+
+ for(const side of [-1,1]){
+  ribbonPoints.push(
+   Math.cos(a)*r,
+   y+side*width*.5,
+   Math.sin(a)*r
+  );
+  const c=new THREE.Color(
+   side===1?0xffefd0:0xdca44d
+  );
+  ribbonColors.push(c.r,c.g,c.b);
+ }
+
+ if(i<segments){
+  const j=i*2;
+  ribbonIndices.push(
+   j,j+1,j+2,
+   j+1,j+3,j+2
+  );
+ }
+}
+
+const ribbonGeo=new THREE.BufferGeometry();
+ribbonGeo.setAttribute("position",
+ new THREE.Float32BufferAttribute(
+  ribbonPoints,3
+ ));
+ribbonGeo.setAttribute("color",
+ new THREE.Float32BufferAttribute(
+  ribbonColors,3
+ ));
+ribbonGeo.setIndex(ribbonIndices);
+
+const ribbonMat=new THREE.MeshBasicMaterial({
+ vertexColors:true,
+ side:THREE.DoubleSide,
+ transparent:true,
+ opacity:.92,
+ depthWrite:false
+});
+
+const ribbon=new THREE.Mesh(
+ ribbonGeo,ribbonMat
 );
-group.add(points);
+group.add(ribbon);
+
+// Flowing highlights on ribbon
+const ribbonLights=[];
+for(let i=0;i<160;i++){
+ const s=new THREE.Sprite(
+  new THREE.SpriteMaterial({
+   map:glow,
+   color:0xffdf9b,
+   transparent:true,
+   opacity:.5,
+   depthWrite:false,
+   blending:THREE.AdditiveBlending
+  })
+ );
+ s.scale.set(.55,.55,1);
+ group.add(s);
+ ribbonLights.push({
+  sprite:s,t:i/160
+ });
+}
+
+// Four-point sparkles
+const starCanvas=document.createElement("canvas");
+starCanvas.width=starCanvas.height=128;
+const sc=starCanvas.getContext("2d");
+
+const sg=sc.createRadialGradient(
+ 64,64,0,64,64,64
+);
+sg.addColorStop(0,"rgba(255,255,255,1)");
+sg.addColorStop(.2,"rgba(255,255,255,.45)");
+sg.addColorStop(1,"rgba(255,255,255,0)");
+sc.fillStyle=sg;
+sc.fillRect(0,0,128,128);
+
+sc.fillStyle="rgba(255,255,255,.95)";
+sc.beginPath();
+sc.moveTo(64,3);
+sc.quadraticCurveTo(68,59,125,64);
+sc.quadraticCurveTo(68,69,64,125);
+sc.quadraticCurveTo(60,69,3,64);
+sc.quadraticCurveTo(60,59,64,3);
+sc.fill();
+
+const sparkleTexture=
+ new THREE.CanvasTexture(starCanvas);
+
+const sparkles=[];
+for(let i=0;i<55;i++){
+ const h=Math.random()*.95;
+ const a=Math.random()*Math.PI*2;
+ const r=(1-h)*4.2;
+
+ const s=new THREE.Sprite(
+  new THREE.SpriteMaterial({
+   map:sparkleTexture,
+   color:0xffe5b2,
+   transparent:true,
+   depthWrite:false,
+   blending:THREE.AdditiveBlending
+  })
+ );
+
+ s.position.set(
+  Math.cos(a)*r,h*9-4.5,
+  Math.sin(a)*r
+ );
+
+ group.add(s);
+ sparkles.push({
+  sprite:s,
+  phase:Math.random()*Math.PI*2,
+  size:.45+Math.random()*.55
+ });
+}
 
 // Snow platform
 const platform=new THREE.Mesh(
  new THREE.CylinderGeometry(6.3,6.5,.18,96),
  new THREE.MeshStandardMaterial({
-  color:0xe2dfd8,
+  color:0xe6e4df,
   roughness:.95,
   envMapIntensity:.3
  })
@@ -304,7 +498,6 @@ ground.rotation.x=-Math.PI/2;
 ground.position.y=-5.21;
 scene.add(ground);
 
-// Tree trunk
 const trunk=new THREE.Mesh(
  new THREE.CylinderGeometry(.35,.65,1.8,20),
  new THREE.MeshStandardMaterial({
@@ -314,7 +507,7 @@ const trunk=new THREE.Mesh(
 trunk.position.y=-4.1;
 group.add(trunk);
 
-// Golden star
+// Golden top star
 const shape=new THREE.Shape();
 for(let i=0;i<10;i++){
  const a=Math.PI/2+i*Math.PI/5;
@@ -333,11 +526,10 @@ const star=new THREE.Mesh(
   bevelSegments:2
  }),
  new THREE.MeshStandardMaterial({
-  color:0xffd477,
-  emissive:0xffb52c,
-  emissiveIntensity:.7,
-  metalness:.75,
-  roughness:.22
+  color:0xffdf9b,
+  emissive:0xffc46b,
+  emissiveIntensity:.65,
+  metalness:.7,roughness:.25
  })
 );
 star.position.y=4.9;
@@ -349,39 +541,36 @@ const palette=[
  0x8c1728,0x164e36,
  0xc99b38,0xe8ce97
 ];
+
 const sphere=new THREE.SphereGeometry(
- .17,16,12
+ .19,16,12
 );
 
 function gift(size,color){
  const box=new THREE.Group();
-
- const base=new THREE.Mesh(
+ box.add(new THREE.Mesh(
   new THREE.BoxGeometry(size,size,size),
   new THREE.MeshStandardMaterial({
    color,metalness:.3,roughness:.38
   })
- );
- box.add(base);
+ ));
 
- const ribbonMat=new THREE.MeshStandardMaterial({
+ const mat=new THREE.MeshStandardMaterial({
   color:0xffd675,
   metalness:.85,roughness:.22
  });
 
- const r1=new THREE.Mesh(
+ box.add(new THREE.Mesh(
   new THREE.BoxGeometry(
    size*.18,size*1.025,size*1.025
-  ),ribbonMat
- );
+  ),mat
+ ));
 
- const r2=new THREE.Mesh(
+ box.add(new THREE.Mesh(
   new THREE.BoxGeometry(
    size*1.025,size*1.025,size*.18
-  ),ribbonMat
- );
-
- box.add(r1,r2);
+  ),mat
+ ));
  return box;
 }
 
@@ -398,77 +587,118 @@ function register(obj){
  });
 }
 
-const ornamentCount=mobile?120:180;
-
-for(let i=0;i<ornamentCount;i++){
+for(let i=0;i<100;i++){
  const h=Math.random()*.9;
  const a=Math.random()*Math.PI*2;
- const r=(1-h)*4.1;
+ const r=(1-h)*4.05;
  const color=palette[i%4];
 
- const obj=i%4===0?
- gift(.22+Math.random()*.2,color):
+ const obj=i%5===0?
+ gift(.25+Math.random()*.18,color):
  new THREE.Mesh(
   sphere,
   new THREE.MeshStandardMaterial({
    color,metalness:.9,
-   roughness:.15,
+   roughness:.18,
    envMapIntensity:1.2
   })
  );
 
  obj.position.set(
-  Math.cos(a)*r,
-  h*9-4.5,
+  Math.cos(a)*r,h*9-4.5,
   Math.sin(a)*r
  );
-
  obj.rotation.set(
-  Math.random(),
-  Math.random(),
-  Math.random()
+  Math.random(),Math.random(),Math.random()
  );
  register(obj);
 }
 
 for(let i=0;i<18;i++){
- const s=.3+Math.random()*.5;
+ const s=.35+Math.random()*.55;
  const obj=gift(s,palette[i%4]);
  const a=Math.random()*Math.PI*2;
  const r=2+Math.random()*3.3;
 
  obj.position.set(
-  Math.cos(a)*r,
-  -5.01+s/2,
+  Math.cos(a)*r,-5.01+s/2,
   Math.sin(a)*r
  );
-
  obj.rotation.y=a;
  register(obj);
 }
 
-// Snow
-const snowPos=new Float32Array(1800*3);
-for(let i=0;i<snowPos.length;i++){
- snowPos[i]=(Math.random()-.5)*40;
+// Large layered snowfall
+const SN=mobile?850:1400;
+const snowPos=new Float32Array(SN*3);
+const snowSizes=new Float32Array(SN);
+const snowSpeed=new Float32Array(SN);
+const snowPhase=new Float32Array(SN);
+
+for(let i=0;i<SN;i++){
+ const j=i*3;
+ snowPos[j]=(Math.random()-.5)*36;
+ snowPos[j+1]=(Math.random()-.5)*36;
+ snowPos[j+2]=(Math.random()-.5)*34;
+ snowSizes[i]=.13+Math.random()*.27;
+ snowSpeed[i]=.5+Math.random()*.65;
+ snowPhase[i]=Math.random()*6.28;
 }
 
 const snowGeo=new THREE.BufferGeometry();
 snowGeo.setAttribute("position",
  new THREE.BufferAttribute(snowPos,3));
+snowGeo.setAttribute("aSize",
+ new THREE.BufferAttribute(snowSizes,1));
 
-const snow=new THREE.Points(
- snowGeo,new THREE.PointsMaterial({
-  color:0xfff5e2,
-  size:.105,map:glow,
-  transparent:true,
-  opacity:.85,depthWrite:false
- })
-);
+const snowMat=new THREE.ShaderMaterial({
+ uniforms:{
+  uScale:{value:innerHeight*
+   renderer.getPixelRatio()*.9}
+ },
+ vertexShader:`
+ attribute float aSize;
+ uniform float uScale;
+ varying float vDepth;
+ void main(){
+  vec4 mv=modelViewMatrix*
+   vec4(position,1.0);
+  vDepth=-mv.z;
+  gl_Position=projectionMatrix*mv;
+  gl_PointSize=clamp(
+   aSize*uScale/max(1.0,-mv.z),
+   2.0,48.0
+  );
+ }
+ `,
+ fragmentShader:`
+ varying float vDepth;
+ void main(){
+  float d=length(gl_PointCoord-.5);
+  float softness=mix(
+   .18,.40,
+   clamp(vDepth/45.0,0.0,1.0)
+  );
+  float alpha=1.0-smoothstep(
+   softness,.5,d
+  );
+  alpha*=.75;
+  if(alpha<.01)discard;
+  gl_FragColor=vec4(
+   .95,.97,1.0,alpha
+  );
+ }
+ `,
+ transparent:true,
+ depthWrite:false
+});
+
+const snow=new THREE.Points(snowGeo,snowMat);
 scene.add(snow);
 
+// Interaction
 let scattered=false;
-let speed=.003;
+let speed=.18;
 const photos=[];
 let pending=0;
 
@@ -477,14 +707,18 @@ function showPhoto(p){
  $("largePhoto").src=p.url;
  $("photoView").style.display="flex";
 }
+
 function closePhoto(){
  $("photoView").style.display="none";
 }
+
 $("photoView").onclick=closePhoto;
 
 $("photos").onchange=e=>{
  const files=Array.from(e.target.files)
- .slice(0,Math.max(0,12-photos.length-pending));
+ .slice(0,Math.max(
+  0,12-photos.length-pending
+ ));
 
  for(const file of files){
   pending++;
@@ -494,7 +728,8 @@ $("photos").onchange=e=>{
    pending--;
    tex.colorSpace=THREE.SRGBColorSpace;
 
-   const ratio=tex.image.width/tex.image.height;
+   const ratio=tex.image.width/
+    tex.image.height;
    const w=ratio>=1?1.65:1.65*ratio;
    const h=ratio>=1?1.65/ratio:1.65;
    const frame=new THREE.Group();
@@ -515,6 +750,7 @@ $("photos").onchange=e=>{
      toneMapped:false
     })
    );
+
    pic.position.z=.025;
    frame.add(pic);
 
@@ -536,6 +772,7 @@ $("photos").onchange=e=>{
      Math.cos(a)*6,y,Math.sin(a)*6
     )
    });
+
    $("status").textContent=
     "已添加 "+photos.length+" 张照片";
   },undefined,()=>{
@@ -554,6 +791,7 @@ renderer.domElement.addEventListener(
    e.clientX/innerWidth*2-1,
    1-e.clientY/innerHeight*2
   );
+
   ray.setFromCamera(m,camera);
 
   const hits=ray.intersectObjects(
@@ -613,26 +851,70 @@ $("full").onclick=()=>{
  }
 };
 
+// Animation
 const q=new THREE.Quaternion();
+const clock=new THREE.Clock();
+let ribbonFade=1;
 
 function animate(){
  requestAnimationFrame(animate);
 
+ const dt=Math.min(clock.getDelta(),.05);
+ const time=clock.elapsedTime;
+ const lerp=1-Math.exp(-2.3*dt);
+
+ glitterMat.uniforms.uTime.value=time;
+
  const target=scattered?away:home;
 
  for(let i=0;i<pos.length;i++){
-  pos[i]+=(target[i]-pos[i])*.035;
+  pos[i]+=(target[i]-pos[i])*lerp;
  }
 
  geo.attributes.position.needsUpdate=true;
- group.rotation.y+=speed;
+ group.rotation.y+=speed*dt;
 
  star.visible=trunk.visible=!scattered;
- star.rotation.y+=.006;
+ star.rotation.y+=dt*.35;
+
+ ribbonFade+=(
+  (scattered?0:1)-ribbonFade
+ )*lerp;
+
+ ribbonMat.opacity=ribbonFade*.92;
+ ribbon.visible=ribbonFade>.01;
+
+ for(const light of ribbonLights){
+  const t=(light.t+time*.035)%1;
+  const a=t*Math.PI*2*turns;
+  const r=(1-t)*4.25+.12;
+
+  light.sprite.position.set(
+   Math.cos(a)*r,
+   t*8.8-4.35,
+   Math.sin(a)*r
+  );
+
+  light.sprite.material.opacity=
+   ribbonFade*(.25+.2*Math.sin(
+    t*40-time*2
+   ));
+ }
+
+ for(const s of sparkles){
+  const pulse=Math.pow(
+   .5+.5*Math.sin(time*1.7+s.phase),5
+  );
+
+  const size=s.size*(.6+pulse*.6);
+  s.sprite.scale.set(size,size,1);
+  s.sprite.material.opacity=
+   pulse*ribbonFade*.9;
+ }
 
  for(const o of objects){
   o.mesh.position.lerp(
-   scattered?o.away:o.home,.04
+   scattered?o.away:o.home,lerp
   );
  }
 
@@ -640,15 +922,25 @@ function animate(){
 
  for(const p of photos){
   p.mesh.position.lerp(
-   scattered?p.away:p.home,.035
+   scattered?p.away:p.home,lerp
   );
   p.mesh.quaternion.copy(q).invert()
   .multiply(camera.quaternion);
  }
 
- for(let i=1;i<snowPos.length;i+=3){
-  snowPos[i]-=.025;
-  if(snowPos[i]<-18)snowPos[i]=20;
+ for(let i=0;i<SN;i++){
+  const j=i*3;
+
+  snowPos[j+1]-=snowSpeed[i]*dt;
+
+  snowPos[j]+=Math.sin(
+   time*.7+snowPhase[i]
+  )*.12*dt;
+
+  if(snowPos[j+1]<-18){
+   snowPos[j+1]=18;
+   snowPos[j]=(Math.random()-.5)*36;
+  }
  }
 
  snowGeo.attributes.position.needsUpdate=true;
@@ -658,12 +950,19 @@ function animate(){
 function resize(){
  camera.aspect=innerWidth/innerHeight;
  camera.position.z=Math.max(
-  25,14.5/camera.aspect
+  24,14.5/camera.aspect
  );
  camera.lookAt(0,-.2,0);
  camera.updateProjectionMatrix();
+
  renderer.setSize(innerWidth,innerHeight);
  composer.setSize(innerWidth,innerHeight);
+
+ const scale=innerHeight*
+  renderer.getPixelRatio()*.9;
+
+ glitterMat.uniforms.uScale.value=scale;
+ snowMat.uniforms.uScale.value=scale;
 }
 
 addEventListener("resize",resize);
@@ -676,14 +975,16 @@ let starting=false;
 let pinched=false;
 let stream=null;
 let hands=null;
+let generation=0;
 
 function stopCamera(){
+ generation++;
  running=false;
  stream?.getTracks().forEach(t=>t.stop());
  stream=null;
  $("video").srcObject=null;
  $("camera").textContent="开启手势";
- speed=.003;
+ speed=.18;
  pinched=false;
 }
 
@@ -772,7 +1073,7 @@ $("camera").onclick=async()=>{
     if(fingers>=3)scattered=true;
     if(fingers<=1)scattered=false;
 
-    speed=(.5-p[9].x)*.04;
+    speed=(.5-p[9].x)*2.4;
 
     $("status").textContent=scattered?
      "星空模式":"圣诞树模式";
@@ -791,14 +1092,15 @@ $("camera").onclick=async()=>{
   await $("video").play();
 
   running=true;
+  const session=++generation;
   $("camera").textContent="关闭手势";
 
   let last=0;
 
   async function detect(time){
-   if(!running)return;
+   if(!running||session!==generation)return;
 
-   if(time-last<65){
+   if(time-last<80){
     requestAnimationFrame(detect);
     return;
    }
@@ -807,10 +1109,16 @@ $("camera").onclick=async()=>{
 
    try{
     await hands.send({image:$("video")});
-    if(running)requestAnimationFrame(detect);
+
+    if(running&&session===generation){
+     requestAnimationFrame(detect);
+    }
+
    }catch(e){
-    stopCamera();
-    $("status").textContent="手势识别失败";
+    if(session===generation){
+     stopCamera();
+     $("status").textContent="手势识别失败";
+    }
    }
   }
 
